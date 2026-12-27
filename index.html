@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="az" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ییغیم ۲۰۴۸</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bs: min(92vw, 460px);
+    --gap: calc(var(--bs) * 0.03);
+    --cell: calc((var(--bs) - 5 * var(--gap)) / 4);
+    --bg: #1b1030;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Vazirmatn",Tahoma,sans-serif;
+    background: radial-gradient(circle at 20% 10%, #3a1d6e 0%, transparent 50%),
+                radial-gradient(circle at 90% 90%, #6e1d4f 0%, transparent 50%), var(--bg);
+    color:#fff; display:flex; flex-direction:column; align-items:center;
+    padding:16px 0 30px; min-height:100%; user-select:none; -webkit-user-select:none;
+    overscroll-behavior:none;
+  }
+  .wrap{width:var(--bs)}
+  header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+  h1{font-size:clamp(28px,8vw,44px);font-weight:900;line-height:1;
+     background:linear-gradient(90deg,#ffd86b,#ff6b9d,#a66bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .scores{display:flex;gap:8px}
+  .score{background:#ffffff14;border:1px solid #ffffff22;border-radius:12px;padding:6px 14px;text-align:center;min-width:72px;position:relative}
+  .score small{display:block;font-size:12px;opacity:.7}
+  .score b{font-size:20px}
+  .plus{position:absolute;left:50%;top:0;transform:translateX(-50%);color:#ffd86b;font-weight:900;
+        animation:floatUp .8s ease-out forwards;pointer-events:none}
+  @keyframes floatUp{to{transform:translate(-50%,-40px);opacity:0}}
+  .bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px}
+  .bar p{font-size:13px;opacity:.75}
+  .btns{display:flex;gap:8px}
+  button{font-family:inherit;font-weight:700;font-size:15px;border:0;border-radius:10px;padding:8px 14px;cursor:pointer;
+         color:#fff;background:linear-gradient(135deg,#ff6b9d,#a66bff);box-shadow:0 4px 14px #a66bff55;transition:transform .1s}
+  button:active{transform:scale(.94)}
+  button.ghost{background:#ffffff1a;box-shadow:none}
+  button:disabled{opacity:.35;cursor:default}
+
+  .board{position:relative;width:var(--bs);height:var(--bs);background:#ffffff12;border:1px solid #ffffff20;
+         border-radius:16px;touch-action:none;direction:ltr}
+  .cell{position:absolute;width:var(--cell);height:var(--cell);border-radius:10px;background:#ffffff0d}
+  .tile{position:absolute;left:var(--gap);top:var(--gap);width:var(--cell);height:var(--cell);
+        transform:translate(calc(var(--x) * (var(--cell) + var(--gap))), calc(var(--y) * (var(--cell) + var(--gap))));
+        transition:transform 110ms ease-in-out;z-index:2}
+  .tile.dying{z-index:1}
+  .inner{width:100%;height:100%;border-radius:10px;display:flex;align-items:center;justify-content:center;
+         font-weight:900;font-size:var(--fs);direction:rtl;text-align:center;line-height:1.1;padding:4px;
+         box-shadow:inset 0 -4px 0 #0003}
+  .tile.new .inner{animation:appear 180ms ease 100ms backwards}
+  .tile.pop .inner{animation:pop 200ms ease 100ms backwards}
+  .tile.pop{z-index:3}
+  @keyframes appear{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+  @keyframes pop{0%{transform:scale(0)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
+
+  .t0 .inner{background:#f3e9ff;color:#5b3b8a}
+  .t1 .inner{background:#e4d0ff;color:#4b2a7d}
+  .t2 .inner{background:#c79bff;color:#fff}
+  .t3 .inner{background:#a66bff;color:#fff}
+  .t4 .inner{background:#ff8fb8;color:#fff}
+  .t5 .inner{background:#ff5c93;color:#fff}
+  .t6 .inner{background:#ff9a3d;color:#fff;box-shadow:0 0 14px #ff9a3d88, inset 0 -4px 0 #0003}
+  .t7 .inner{background:#ffc93d;color:#5a3500;box-shadow:0 0 20px #ffc93daa, inset 0 -4px 0 #0003}
+  .t8 .inner{background:linear-gradient(135deg,#ffd86b,#ff6b9d,#a66bff,#6bd5ff);background-size:300% 300%;color:#fff;
+             text-shadow:0 2px 6px #0006;animation:rainbow 2.5s linear infinite;box-shadow:0 0 28px #ff6b9dcc}
+  .tile.pop.t8 .inner{animation:pop 200ms ease 100ms backwards, rainbow 2.5s linear infinite}
+  @keyframes rainbow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+
+  .boom{position:absolute;font-size:calc(var(--cell)*.6);z-index:5;pointer-events:none;
+        left:var(--gap);top:var(--gap);width:var(--cell);height:var(--cell);display:flex;align-items:center;justify-content:center;
+        transform:translate(calc(var(--x) * (var(--cell) + var(--gap))), calc(var(--y) * (var(--cell) + var(--gap))));}
+  .boom span{animation:boom .7s ease-out forwards}
+  @keyframes boom{0%{transform:scale(.2);opacity:1}100%{transform:scale(2.2);opacity:0}}
+
+  .overlay{position:absolute;inset:0;border-radius:16px;background:#1b1030d9;display:none;flex-direction:column;
+           align-items:center;justify-content:center;gap:14px;z-index:10;direction:rtl;animation:fade .3s}
+  .overlay.show{display:flex}
+  .overlay h2{font-size:clamp(30px,9vw,48px);font-weight:900}
+  .overlay p{opacity:.8}
+  @keyframes fade{from{opacity:0}}
+
+  .legend{margin-top:16px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
+  .chip{font-size:13px;font-weight:700;padding:4px 9px;border-radius:8px}
+  .chip .inner{all:unset}
+  .arrow{opacity:.4;font-size:12px}
+  .chip.locked{filter:grayscale(1) brightness(.5)}
+  .help{text-align:center;font-size:12px;opacity:.55;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>ییغیم!</h1>
+    <div class="scores">
+      <div class="score" id="scoreBox"><small>امتیاز</small><b id="score">0</b></div>
+      <div class="score"><small>رکورد</small><b id="best">0</b></div>
+    </div>
+  </header>
+  <div class="bar">
+    <p>کلمه‌لری بیرلشدیر، <b>ییغیم</b>ه چات!</p>
+    <div class="btns">
+      <button class="ghost" id="undoBtn" title="Undo">↶ گئری</button>
+      <button id="newBtn">یئنی اویون</button>
+    </div>
+  </div>
+
+  <div class="board" id="board">
+    <div id="tiles"></div>
+    <div class="overlay" id="overlay">
+      <h2 id="ovTitle"></h2>
+      <p id="ovText"></p>
+      <div class="btns" id="ovBtns"></div>
+    </div>
+  </div>
+
+  <div class="legend" id="legend"></div>
+  <p class="help">⬅️⬆️➡️⬇️ / WASD / سوایپ · iki ییغیم بیرلشسه 💥 بونوس!</p>
+</div>
+
+<script>
+const WORDS = ["سیک","داشاخ","دیللیخ","آنجیخ","سوخوم","ایتلییم","زولویوم","تپیم","ییغیم"];
+const MAX = WORDS.length - 1;
+const N = 4;
+const SAVE_KEY = "yighim2048_state", BEST_KEY = "yighim2048_best";
+
+const board = document.getElementById("board");
+const tilesEl = document.getElementById("tiles");
+const scoreEl = document.getElementById("score");
+const bestEl = document.getElementById("best");
+const overlay = document.getElementById("overlay");
+const undoBtn = document.getElementById("undoBtn");
+
+let grid, score, best = +localStorage.getItem(BEST_KEY) || 0;
+let won, keepPlaying, over, nextId = 1, history = [], maxSeen = 0;
+const els = new Map();
+
+// background cells
+for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+  const d = document.createElement("div");
+  d.className = "cell";
+  d.style.left = `calc(var(--gap) + ${c} * (var(--cell) + var(--gap)))`;
+  d.style.top = `calc(var(--gap) + ${r} * (var(--cell) + var(--gap)))`;
+  board.insertBefore(d, tilesEl);
+}
+
+function fontSize(word) {
+  const k = [0.34, 0.34, 0.34, 0.30, 0.25, 0.22, 0.19, 0.17, 0.15][Math.min(word.length, 8)];
+  return `calc(var(--cell) * ${k})`;
+}
+
+function emptyGrid() { return Array.from({ length: N }, () => Array(N).fill(null)); }
+
+function clearDom() { tilesEl.innerHTML = ""; els.clear(); }
+
+function newGame() {
+  grid = emptyGrid(); score = 0; won = false; keepPlaying = false; over = false;
+  history = []; maxSeen = 0;
+  clearDom(); hideOverlay();
+  addRandom(); addRandom();
+  render(); save();
+}
+
+function addRandom() {
+  const empty = [];
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (!grid[r][c]) empty.push([r, c]);
+  if (!empty.length) return;
+  const [r, c] = empty[Math.floor(Math.random() * empty.length)];
+  grid[r][c] = { id: nextId++, tier: Math.random() < 0.9 ? 0 : 1, r, c, isNew: true };
+}
+
+function snapshot() {
+  return { tiers: grid.map(row => row.map(t => t ? t.tier : -1)), score, won, keepPlaying, maxSeen };
+}
+function restore(s) {
+  grid = emptyGrid();
+  s.tiers.forEach((row, r) => row.forEach((tier, c) => {
+    if (tier >= 0) grid[r][c] = { id: nextId++, tier, r, c };
+  }));
+  score = s.score; won = s.won; keepPlaying = s.keepPlaying; maxSeen = s.maxSeen || 0; over = false;
+}
+
+function move(dir) { // 0 up, 1 right, 2 down, 3 left
+  if (over || (won && !keepPlaying)) return;
+  const [dr, dc] = [[-1, 0], [0, 1], [1, 0], [0, -1]][dir];
+  const before = snapshot();
+  const rows = [0, 1, 2, 3], cols = [0, 1, 2, 3];
+  if (dr === 1) rows.reverse();
+  if (dc === 1) cols.reverse();
+
+  let moved = false, gained = 0;
+  const merged = new Set(), dying = [], booms = [];
+  grid.flat().forEach(t => { if (t) { t.isNew = false; t.pop = false; } });
+
+  for (const r of rows) for (const c of cols) {
+    const t = grid[r][c];
+    if (!t) continue;
+    let nr = r, nc = c, didMerge = false;
+    while (true) {
+      const tr = nr + dr, tc = nc + dc;
+      if (tr < 0 || tr >= N || tc < 0 || tc >= N) break;
+      const o = grid[tr][tc];
+      if (!o) { nr = tr; nc = tc; continue; }
+      if (o.tier === t.tier && !merged.has(o.id)) {
+        grid[r][c] = null;
+        t.r = tr; t.c = tc;
+        dying.push(t, o);
+        if (t.tier === MAX) {          // two ییغیم → 💥 bonus, both vanish
+          grid[tr][tc] = null;
+          gained += 2 ** (MAX + 3);
+          booms.push([tr, tc]);
+        } else {
+          const nt = { id: nextId++, tier: t.tier + 1, r: tr, c: tc, pop: true };
+          grid[tr][tc] = nt; merged.add(nt.id);
+          gained += 2 ** (nt.tier + 1);
+          if (nt.tier === MAX && !won) won = true;
+          maxSeen = Math.max(maxSeen, nt.tier);
+        }
+        didMerge = true; moved = true;
+      }
+      break;
+    }
+    if (!didMerge && (nr !== r || nc !== c)) {
+      grid[r][c] = null; grid[nr][nc] = t; t.r = nr; t.c = nc; moved = true;
+    }
+  }
+
+  if (!moved) return;
+  history.push(before); if (history.length > 20) history.shift();
+  score += gained;
+  if (gained) showPlus(gained);
+  if (score > best) { best = score; localStorage.setItem(BEST_KEY, best); }
+  addRandom();
+  render(dying, booms);
+  if (won && !keepPlaying && before.won === false) setTimeout(showWin, 350);
+  else if (!canMove()) { over = true; setTimeout(showLose, 400); }
+  save();
+}
+
+function canMove() {
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    const t = grid[r][c];
+    if (!t) return true;
+    if (c < N - 1 && grid[r][c + 1] && grid[r][c + 1].tier === t.tier) return true;
+    if (r < N - 1 && grid[r + 1][c] && grid[r + 1][c].tier === t.tier) return true;
+  }
+  return false;
+}
+
+function makeEl(t) {
+  const el = document.createElement("div");
+  const inner = document.createElement("div");
+  inner.className = "inner";
+  el.appendChild(inner);
+  return el;
+}
+
+function place(el, t) {
+  el.className = `tile t${t.tier}` + (t.isNew ? " new" : "") + (t.pop ? " pop" : "") + (t.dead ? " dying" : "");
+  el.style.setProperty("--x", t.c);
+  el.style.setProperty("--y", t.r);
+  const inner = el.firstChild;
+  inner.textContent = WORDS[t.tier];
+  inner.style.setProperty("--fs", fontSize(WORDS[t.tier]));
+}
+
+function render(dying = [], booms = []) {
+  const alive = new Set();
+  grid.flat().forEach(t => {
+    if (!t) return;
+    alive.add(t.id);
+    let el = els.get(t.id);
+    if (!el) { el = makeEl(t); place(el, t); els.set(t.id, el); tilesEl.appendChild(el); }
+    else place(el, t);
+  });
+  dying.forEach(t => {
+    const el = els.get(t.id);
+    if (!el) return;
+    place(el, t);
+    els.delete(t.id);
+    setTimeout(() => el.remove(), 120);
+  });
+  for (const [id, el] of els) if (!alive.has(id)) { el.remove(); els.delete(id); }
+  booms.forEach(([r, c]) => {
+    const b = document.createElement("div");
+    b.className = "boom"; b.style.setProperty("--x", c); b.style.setProperty("--y", r);
+    b.innerHTML = "<span>💥</span>";
+    tilesEl.appendChild(b); setTimeout(() => b.remove(), 800);
+  });
+  scoreEl.textContent = score;
+  bestEl.textContent = best;
+  undoBtn.disabled = history.length === 0;
+  renderLegend();
+}
+
+function renderLegend() {
+  const lg = document.getElementById("legend");
+  lg.innerHTML = WORDS.map((w, i) =>
+    `<span class="chip t${i} ${i > maxSeen + 1 ? "locked" : ""}"><span class="inner" style="padding:4px 9px;border-radius:8px;display:inline-block">${i > maxSeen + 1 ? "؟؟؟" : w}</span></span>`
+  ).join('<span class="arrow">◀</span>');
+}
+
+function showPlus(n) {
+  const s = document.createElement("span");
+  s.className = "plus"; s.textContent = "+" + n;
+  document.getElementById("scoreBox").appendChild(s);
+  setTimeout(() => s.remove(), 800);
+}
+
+function showOverlay(title, text, buttons) {
+  document.getElementById("ovTitle").textContent = title;
+  document.getElementById("ovText").textContent = text;
+  const b = document.getElementById("ovBtns");
+  b.innerHTML = "";
+  buttons.forEach(([label, fn, ghost]) => {
+    const btn = document.createElement("button");
+    btn.textContent = label; if (ghost) btn.className = "ghost";
+    btn.onclick = fn; b.appendChild(btn);
+  });
+  overlay.classList.add("show");
+}
+function hideOverlay() { overlay.classList.remove("show"); }
+
+function showWin() {
+  confetti();
+  showOverlay("ییغیم! 🎉", "سن قازاندین! داوام ائت، iki ییغیم = 💥", [
+    ["داوام ائت", () => { keepPlaying = true; hideOverlay(); save(); }],
+    ["یئنی اویون", newGame, true],
+  ]);
+}
+function showLose() {
+  showOverlay("اویون بیتدی 😵", `امتیاز: ${score}`, [
+    ["گئری ↶", undo, true],
+    ["یئنی اویون", newGame],
+  ]);
+}
+
+function undo() {
+  if (!history.length) return;
+  restore(history.pop());
+  clearDom(); hideOverlay(); render(); save();
+}
+
+function save() {
+  localStorage.setItem(SAVE_KEY, JSON.stringify({ ...snapshot(), over }));
+}
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(SAVE_KEY));
+    if (!s || !s.tiers) return false;
+    restore(s); over = !!s.over;
+    render();
+    if (over) showLose();
+    else if (won && !keepPlaying) showWin();
+    return true;
+  } catch { return false; }
+}
+
+// mini confetti
+function confetti() {
+  const colors = ["#ffd86b", "#ff6b9d", "#a66bff", "#6bd5ff", "#7dff9a"];
+  for (let i = 0; i < 80; i++) {
+    const p = document.createElement("div");
+    const size = 6 + Math.random() * 6;
+    Object.assign(p.style, {
+      position: "fixed", left: Math.random() * 100 + "vw", top: "-10px", width: size + "px", height: size * 0.6 + "px",
+      background: colors[i % colors.length], zIndex: 99, borderRadius: "2px", pointerEvents: "none",
+    });
+    document.body.appendChild(p);
+    p.animate([
+      { transform: "translateY(0) rotate(0)" },
+      { transform: `translate(${(Math.random() - .5) * 200}px, 105vh) rotate(${Math.random() * 720}deg)` },
+    ], { duration: 1800 + Math.random() * 1500, easing: "cubic-bezier(.2,.6,.4,1)" }).onfinish = () => p.remove();
+  }
+}
+
+// input
+document.addEventListener("keydown", e => {
+  const map = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3, w: 0, d: 1, s: 2, a: 3, W: 0, D: 1, S: 2, A: 3 };
+  if (e.key in map) { e.preventDefault(); move(map[e.key]); }
+  else if ((e.ctrlKey || e.metaKey) && e.key === "z") { e.preventDefault(); undo(); }
+});
+let sx = 0, sy = 0, tracking = false;
+board.addEventListener("pointerdown", e => { sx = e.clientX; sy = e.clientY; tracking = true; });
+window.addEventListener("pointerup", e => {
+  if (!tracking) return; tracking = false;
+  const dx = e.clientX - sx, dy = e.clientY - sy;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 25) return;
+  if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 1 : 3); else move(dy > 0 ? 2 : 0);
+});
+document.getElementById("newBtn").onclick = newGame;
+undoBtn.onclick = undo;
+
+if (!load()) newGame();
+</script>
+</body>
+</html>
